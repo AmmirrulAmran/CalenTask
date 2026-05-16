@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block body %}
+
+<div class="main-container">
+
+    <!-- Left Column: Calendar -->
+    <div class="left-side card">
+        <div class="calendar-container">
+            <div class="calendar-header">
+                <a href="{{ url_for('index', year=prevYear, month=prevMonth) }}" class="btn-nav">&#8592; Prev</a>
+                <!-- calls the index function and passes year with the value of prev_year -->
+                <h3>{{ month_name }}</h3>
+                <a href="{{ url_for('index', year=nextYear, month=nextMonth) }}" class="btn-nav">Next &#8594;</a>
+            </div>
+            <table class="calendar-table">
+                <thead>
+                    <tr>
+                        <th>Mon</th>
+                        <th>Tue</th>
+                        <th>Wed</th>
+                        <th>Thu</th>
+                        <th>Fri</th>
+                        <th>Sat</th>
+                        <th>Sun</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for week in calendar %}
+                    <tr>
+                        {% for day in week %}
+                        <td class="{% if day == today_day %}today{% endif %} {% if day == 0 %}empty{% endif %}">
+                            {{ day if day != 0 else '' }}
+                        </td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Right Column: Notes -->
+    <div class="right-side card">
+        <div class="tasks-header">
+            <h3>My Tasks</h3>
+        </div>
+        
+        <table class="task-table">
+            <thead>
+                <tr>
+                    <th>Task</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Finish project proposal</td>
+                    <td>20/10/2026</td>
+                </tr>
+                <tr>
+                    <td>Doctor appointment</td>
+                    <td>22/10/2026</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Wrapped the input and button together for flexbox alignment -->
+        <div class="note-input-container">
+            <input type="text" placeholder="What needs to be done?">
+            <button class="btn-primary">Create Note</button>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
