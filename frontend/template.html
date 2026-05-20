@@ -52,6 +52,7 @@
                 <tr>
                     <th>Task</th>
                     <th>Date</th>
+                    <th>Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -59,7 +60,7 @@
                 <tr>
                     <td>{{ task.noteContent }}</td>
                     <td>{{ task.dateCreated.strftime('%d/%m/%Y') }}</td>
-                    <a href="/edit/{{ task.id }}" class="btn-edit">Edit</a>
+                   <td> <a href="/edit/{{ task.id }}" class="btn-edit">Edit</a></td>
                     <td> <a href="/delete/{{ task.id }}" class="btn-delete">Delete</a></td>
                 </tr>
                 {% endfor %}
