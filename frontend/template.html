@@ -59,20 +59,19 @@
                 <tr>
                     <td>{{ task.noteContent }}</td>
                     <td>{{ task.dateCreated.strftime('%d/%m/%Y') }}</td>
+                    <a href="/edit/{{ task.id }}" class="btn-edit">Edit</a>
+                    <td> <a href="/delete/{{ task.id }}" class="btn-delete">Delete</a></td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
 
         <div class="note-input-container">
-
-            <form action="/add-task" method="POST">
+            <form action="/add-task" method="POST" style="display:flex; gap:12px; width:100%;">
                 <input type="hidden" name="dateCreated" id="selectedDate">
                 <input type="text" name="noteContent" placeholder="What needs to be done?" required>
                 <button class="btn-primary" type="submit">Create Note</button>
-
             </form>
-
         </div>
     </div>
 

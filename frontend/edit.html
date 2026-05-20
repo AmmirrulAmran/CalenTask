@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block body %}
+<div class="edit-container card">
+    <h3>Edit Task</h3>
+    <form action="/update/{{ task.id }}" method="POST">
+        <input type="hidden" name="dateCreated" id="selectedDate" value="{{ task.dateCreated }}">
+        <input type="text" name="noteContent" value="{{ task.noteContent }}" required>
+
+        <!-- Calendar -->
+        <div class="calendar-container">
+            <div class="calendar-header">
+                <a href="/edit/{{ task.id }}?year={{ prevYear }}&month={{ prevMonth }}" class="btn-nav">&#8592; Prev</a>
+                <h3>{{ month_name }}</h3>
+                <a href="/edit/{{ task.id }}?year={{ nextYear }}&month={{ nextMonth }}" class="btn-nav">Next &#8594;</a>
+            </div>
+            <table class="calendar-table">
+                <thead>
+                    <tr>
+                        <th>Mon</th><th>Tue</th><th>Wed</th>
+                        <th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for week in calendar %}
+                    <tr>
+                        {% for day in week %}
+                        <td class="{% if day == today_day %}today{% endif %} {% if day == 0 %}empty{% endif %}"
+                            {% if day != 0 %} onclick="selectDate({{ day }})" {% endif %}>
+                            {{ day if day != 0 else '' }}
+                        </td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <p id="selectedLabel">Selected: {{ task.dateCreated.strftime('%d/%m/%Y') }}</p>
+
+        <div class="edit-buttons">
+            <button type="submit" class="btn-primary">Save</button>
+            <a href="/" class="btn-cancel">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<script>
+    var year = {{ year }};
+    var month = {{ month }};
+</script>
+<script src="{{ url_for('static', filename='main.js') }}"></script>
+{% endblock %}

@@ -8,7 +8,9 @@ from flask_sqlalchemy import SQLAlchemy
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 FRONTEND_DIR = os.path.normpath(os.path.join(BASE_DIR, '..', 'frontend'))
 
-app = Flask(__name__, template_folder=FRONTEND_DIR)
+app = Flask(__name__, 
+            template_folder=FRONTEND_DIR,
+            static_folder=os.path.join(BASE_DIR, 'static'))
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///tasks.db'
 db = SQLAlchemy(app)
 
@@ -22,6 +24,7 @@ def index():
     tasks = ToDoList.query.all()
     year = request.args.get('year', type=int)
     month = request.args.get('month', type=int)
+    
 
     today = datetime.date.today()
 
@@ -60,11 +63,62 @@ def index():
     )
 
 
+@app.route('/delete/<int:id>')
+def delete(id):
+    taskToDelete = ToDoList.query.get_or_404(id)
+
+    try:
+        db.session.delete(taskToDelete)
+        db.session.commit()
+        return redirect('/')
+    except Exception as e:
+        return str(e)
+    
+
+
+@app.route('/edit/<int:id>')
+def edit(id):
+    taskToEdit = ToDoList.query.get_or_404(id)
+    
+    today = datetime.date.today()
+    year = taskToEdit.dateCreated.year
+    month = taskToEdit.dateCreated.month
+
+    cal = calendar.monthcalendar(year, month)
+    month_name = datetime.date(year, month, 1).strftime('%B %Y')
+    today_day = today.day if (year == today.year and month == today.month) else -1
+
+    if month == 1:
+        prev_month, prev_year = 12, year - 1
+    else:
+        prev_month, prev_year = month - 1, year
+
+    if month == 12:
+        next_month, next_year = 1, year + 1
+    else:
+        next_month, next_year = month + 1, year
+
+    return render_template('edit.html', 
+        task=taskToEdit,
+        calendar=cal,
+        month_name=month_name,
+        today_day=today_day,
+        year=year,
+        month=month,
+        prevMonth=prev_month,
+        prevYear=prev_year,
+        nextMonth=next_month,
+        nextYear=next_year
+    )
+
 @app.route('/add-task', methods = ['POST'])
 def add_task():
     content = request.form.get('noteContent')
     date_str = request.form.get('dateCreated')
+    print(f"content: {content}, date: {date_str}")  
+
     if not content or not date_str:
+        print("Missing content or date!")
         return redirect(url_for('index'))  # just go back if something is missing
 
     date = datetime.datetime.strptime(date_str, '%Y-%m-%d').date()
@@ -74,6 +128,9 @@ def add_task():
     db.session.commit()
 
     return redirect(url_for('index'))
+
+
+
 
 with app.app_context():
     db.create_all()

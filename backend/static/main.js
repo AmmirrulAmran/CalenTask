@@ -9,4 +9,12 @@ function selectDate(day) {
     const date = new Date(year, month - 1, day);
     const formatted = date.toISOString().split('T')[0];
     document.getElementById('selectedDate').value = formatted;
+
+
+     const label = document.getElementById('selectedLabel');
+    if (label) {
+        const display = date.toLocaleDateString('en-GB'); // dd/mm/yyyy
+        label.textContent = 'Selected: ' + display;
+    }
 }
+
