@@ -29,7 +29,8 @@
                     {% for week in calendar %}
                     <tr>
                         {% for day in week %}
-                        <td class="{% if day == today_day %}today{% endif %} {% if day == 0 %}empty{% endif %}">
+                        <td class="{% if day == today_day %}today{% endif %} {% if day == 0 %}empty{% endif %}" {% if
+                            day !=0 %} onclick="selectDate({{ day }})" {% endif %}>
                             {{ day if day != 0 else '' }}
                         </td>
                         {% endfor %}
@@ -45,7 +46,7 @@
         <div class="tasks-header">
             <h3>My Tasks</h3>
         </div>
-        
+
         <table class="task-table">
             <thead>
                 <tr>
@@ -54,24 +55,29 @@
                 </tr>
             </thead>
             <tbody>
+                {% for task in tasks %}
                 <tr>
-                    <td>Finish project proposal</td>
-                    <td>20/10/2026</td>
+                    <td>{{ task.noteContent }}</td>
+                    <td>{{ task.dateCreated.strftime('%d/%m/%Y') }}</td>
                 </tr>
-                <tr>
-                    <td>Doctor appointment</td>
-                    <td>22/10/2026</td>
-                </tr>
+                {% endfor %}
             </tbody>
         </table>
 
-        <!-- Wrapped the input and button together for flexbox alignment -->
         <div class="note-input-container">
-            <input type="text" placeholder="What needs to be done?">
-            <button class="btn-primary">Create Note</button>
+
+            <form action="/add-task" method="POST">
+                <input type="hidden" name="dateCreated" id="selectedDate">
+                <input type="text" name="noteContent" placeholder="What needs to be done?" required>
+                <button class="btn-primary" type="submit">Create Note</button>
+
+            </form>
+
         </div>
     </div>
 
 </div>
+
+<script src="{{ url_for('static', filename='main.js') }}"></script>
 
 {% endblock %}

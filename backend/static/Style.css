@@ -181,3 +181,9 @@ body {
 .btn-primary:active {
     transform: scale(0.98);
 }
+
+.calendar-table td.selected {
+    background-color: #818CF8;
+    color: white;
+    font-weight: bold;
+}

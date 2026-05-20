@@ -1,12 +1,24 @@
 import datetime
 import calendar
-from flask import Flask, render_template, request
+import os
+from flask import Flask, redirect, render_template, request, url_for
+from livereload import Server
+from flask_sqlaclhemy import SQLAlchemy
 
-app = Flask(__name__,  template_folder='../frontend')
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+FRONTEND_DIR = os.path.normpath(os.path.join(BASE_DIR, '..', 'frontend'))
+
+app = Flask(__name__, template_folder=FRONTEND_DIR)
+db = SQLAlchemy(app)
+
+class ToDoList(db.model):
+    id = db.Column(db.Integer, primary_key = True)
+    noteContent = db.Column(db.String(200),nullable = False)
+    dateCreated = db.Column(db.Date, nullable = False)
+
 @app.route('/')
 def index():
-    
-
+    tasks = ToDoList.query.all()
     year = request.args.get('year', type=int)
     month = request.args.get('month', type=int)
 
@@ -16,60 +28,62 @@ def index():
         year = today.year
         month = today.month
 
+    cal = calendar.monthcalendar(year, month)
+    month_name = datetime.date(year, month, 1).strftime('%B %Y')
+    today_day = today.day if (year == today.year and month == today.month) else -1
 
-    cal = calendar.month(year,month)
-
-    # PREVIOUS MONTH
     if month == 1:
-        prev_month = 12
-        prev_year = year - 1
+        prev_month, prev_year = 12, year - 1
     else:
-        prev_month = month - 1
-        prev_year = year
+        prev_month, prev_year = month - 1, year
 
-    # NEXT MONTH
     if month == 12:
-        next_month = 1
-        next_year = year + 1
+        next_month, next_year = 1, year + 1
     else:
-        next_month = month + 1
-        next_year = year
+        next_month, next_year = month + 1, year
 
     tasks = [
-        {
-            "task": "Finish project proposal",
-            "date": "20/10/2026"
-        },
-        {
-            "task": "Doctor appointment",
-            "date": "22/10/2026"
-        }
+        {"task": "Finish project proposal", "date": "20/10/2026"},
+        {"task": "Doctor appointment", "date": "22/10/2026"}
     ]
-
-
-    print(calendar)
 
     return render_template(
         "template.html",
         month=month,
         year=year,
-        prev_month=prev_month,
-        prev_year=prev_year,
-        next_month=next_month,
-        next_year=next_year,
+        prevMonth=prev_month,
+        prevYear=prev_year,
+        nextMonth=next_month,
+        nextYear=next_year,
+        month_name=month_name,
+        today_day=today_day,
         tasks=tasks,
-        calendar = cal
+        calendar=cal
     )
-    
 
-    
+
+@app.route('/add-task', methods = ['POST'])
+def add_task():
+    content = request.form.get('noteContent')
+    date_str = request.form.get('dateCreated')
+    if not content or not date_str:
+        return redirect(url_for('index'))  # just go back if something is missing
+
+    date = datetime.strptime(date_str, '%Y-%m-%d').date()
+
+    new_task = ToDoList(noteContent=content, dateCreated=date)
+    db.session.add(new_task)
+    db.session.commit()
+
+    return redirect(url_for('index'))
+
+
 
 if __name__ == "__main__":
-    # shows errors in our web
-    
-    
-    app.run(debug=True)
-
+    server = Server(app.wsgi_app)
+    server.watch(FRONTEND_DIR)
+    server.watch(os.path.join(BASE_DIR, 'app.py'))
+    server.serve(port=5000, debug=True, open_url_delay=1)
 
 
 #     This is the **core concept of Flask navigation**, and once you understand this, everything will click.
