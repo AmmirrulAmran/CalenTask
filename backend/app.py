@@ -3,15 +3,16 @@ import calendar
 import os
 from flask import Flask, redirect, render_template, request, url_for
 from livereload import Server
-from flask_sqlaclhemy import SQLAlchemy
+from flask_sqlalchemy import SQLAlchemy
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 FRONTEND_DIR = os.path.normpath(os.path.join(BASE_DIR, '..', 'frontend'))
 
 app = Flask(__name__, template_folder=FRONTEND_DIR)
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///tasks.db'
 db = SQLAlchemy(app)
 
-class ToDoList(db.model):
+class ToDoList(db.Model):
     id = db.Column(db.Integer, primary_key = True)
     noteContent = db.Column(db.String(200),nullable = False)
     dateCreated = db.Column(db.Date, nullable = False)
@@ -42,10 +43,7 @@ def index():
     else:
         next_month, next_year = month + 1, year
 
-    tasks = [
-        {"task": "Finish project proposal", "date": "20/10/2026"},
-        {"task": "Doctor appointment", "date": "22/10/2026"}
-    ]
+
 
     return render_template(
         "template.html",
@@ -69,7 +67,7 @@ def add_task():
     if not content or not date_str:
         return redirect(url_for('index'))  # just go back if something is missing
 
-    date = datetime.strptime(date_str, '%Y-%m-%d').date()
+    date = datetime.datetime.strptime(date_str, '%Y-%m-%d').date()
 
     new_task = ToDoList(noteContent=content, dateCreated=date)
     db.session.add(new_task)
@@ -77,7 +75,8 @@ def add_task():
 
     return redirect(url_for('index'))
 
-
+with app.app_context():
+    db.create_all()
 
 if __name__ == "__main__":
     server = Server(app.wsgi_app)
